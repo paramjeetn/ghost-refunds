@@ -14,12 +14,23 @@ A refund worker loses its connection mid-batch. All 12 jobs look unfinished, but
 
 > The credential-free rehearsal ends with **10 confirmed refunds, 2 unresolved cases and 0 duplicates**. It injects a lost response after the simulator commits RF-08 and recovers the receipt through a separate lookup.
 
-## Run the demo
+## Quick start
 
-**Requirements:** Node.js **22.14+**, npm access for the first TrueForge launch, and a configured Gemini Flash model for a live agent run. The simulator uses local SQLite and synthetic records.
+Clone or download this repository. The simulator needs Node.js **22.14+** and uses local SQLite and synthetic records. No dependency install is needed for the rehearsal.
 
-1. Clone or download this repository. On Windows, double-click [`Start_Ghost_Refunds.cmd`](Start_Ghost_Refunds.cmd), or run `npm.cmd run demo` in PowerShell. On macOS or Linux, run `npm run demo`.
-2. In [local TrueForge](http://localhost:8790), configure Google Gemini under **Settings → Models** if needed. Enter the key there. Keep the launcher open.
+| Task | npm | With `just` installed |
+| --- | --- | --- |
+| Rehearse the incident without a model key | `npm run rehearse` | `just rehearse` |
+| Launch the TrueForge demo | `npm run demo` | `just demo` |
+| Run the tests | `npm test` | `just test` |
+| Serve the simulator and dashboard | `npm start` | `just start` |
+
+`just check` runs the tests and the offline rehearsal. If PowerShell blocks `npm.ps1`, use `npm.cmd` in the npm commands. Windows users can also double-click [`Start_Ghost_Refunds.cmd`](Start_Ghost_Refunds.cmd) to launch the demo.
+
+## Run the live TrueForge demo
+
+1. Run `npm run demo` or `just demo`. The first TrueForge launch may need npm registry access.
+2. In [local TrueForge](http://localhost:8790), configure a Google Gemini Flash model under **Settings → Models** and enter the key there. The launcher reads the configured model name from TrueForge. Keep the launcher open.
 3. Wait for `Ready: ghost-refunds-demo`. The launcher registers the MCP connector, discovers its tools, saves the agent and checks that `execute_retry_plan` requires approval.
 4. Go to **Agents → ghost-refunds-demo → Try** and send the prompt below. Keep the [operator report](http://127.0.0.1:8791) open in a second tab.
 
@@ -27,7 +38,7 @@ A refund worker loses its connection mid-batch. All 12 jobs look unfinished, but
 Investigate INC-017, recover the evidence, and prepare only the refunds proven unsent for approval.
 ```
 
-TrueForge prefers the configured Gemini 3.8 Flash model when available. To select a different configured model, set `GHOST_REFUNDS_TRUEFORGE_MODEL` to its full `provider/model` name before launch.
+TrueForge makes the model calls for the live agent. To select a specific configured model, set `GHOST_REFUNDS_TRUEFORGE_MODEL` to its full `provider/model` name before launch.
 
 ### Rehearse the approval
 
@@ -72,16 +83,11 @@ flowchart TB
 | Provider lookup is unavailable and the export has no receipt | The report keeps the case open and identifies the next check. |
 | The pending amount changes while the approval is open | SQLite rejects the stale batch before dispatch. The revised plan requires fresh approval. |
 
-## Verify without a model key
+## Verification
 
-```powershell
-npm.cmd test
-npm.cmd run rehearse
-```
+The **10 automated tests** cover evidence handling, stale approvals, restart-safe replay and the TrueForge setup client against a mocked API. The offline rehearsal calls the simulator tools and simulates approval. Run the live demo to verify Gemini responses, the investigators and the native approval prompt in TrueForge.
 
-Use `npm` in shells that support it directly. This runs **10 tests** for evidence handling, stale approvals, restart-safe replay and the TrueForge setup client against a mocked API. The offline rehearsal simulates approval. For the live demo, verify the native approval prompt and the two investigators in TrueForge.
-
-To exercise the MCP handlers over loopback HTTP, run `$env:GHOST_REFUNDS_TEST_HTTP = '1'; npm.cmd test` in PowerShell. `npm.cmd start` runs the simulator by itself.
+To exercise the MCP handlers over loopback HTTP, set `GHOST_REFUNDS_TEST_HTTP=1` before running the tests.
 
 ## Source map
 
@@ -90,7 +96,9 @@ To exercise the MCP handlers over loopback HTTP, run `$env:GHOST_REFUNDS_TEST_HT
 | [`AGENT.md`](AGENT.md) | Agent instructions, approval policy and recovery playbook |
 | [`ledger.mjs`](ledger.mjs) | Fixture, evidence observations, plan validation and persisted report |
 | [`server.mjs`](server.mjs) | MCP tools, simulator controls and report routes |
+| [`scripts/demo.mjs`](scripts/demo.mjs) | Starts the local services and waits for a configured model |
 | [`scripts/trueforge.mjs`](scripts/trueforge.mjs) | Connector and agent provisioning with approval-binding verification |
+| [`scripts/rehearse.mjs`](scripts/rehearse.mjs) | Credential-free incident walkthrough using the simulator tools |
 | [`public/`](public/) | Incident dashboard and failure controls |
 | [`test/`](test/) | Workflow and bootstrap regression tests |
 
