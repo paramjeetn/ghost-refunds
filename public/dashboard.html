@@ -1,0 +1,58 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Ghost Refunds | Demo console</title>
+  <link rel="stylesheet" href="/dashboard.css">
+  <script type="module" src="/dashboard.js"></script>
+</head>
+<body>
+  <main>
+    <header>
+      <p class="eyebrow">Neural Ninjazz <span>·</span> Code Relay 5.0</p>
+      <h1>Ghost Refunds</h1>
+      <p class="deck">Refund reconciliation after an interrupted batch.</p>
+      <a class="launch" href="http://localhost:8790" target="_blank" rel="noopener noreferrer">Open TrueForge</a>
+    </header>
+
+    <section class="metrics" aria-label="Investigation results">
+      <div><strong id="queue-count">—</strong><span>Refunds in the incident</span></div>
+      <div><strong id="receipt-count">—</strong><span>Confirmed from evidence</span></div>
+      <div><strong id="pending-count">—</strong><span>Cases needing follow-up</span></div>
+    </section>
+
+    <div class="workspace">
+      <section aria-labelledby="ledger-title" class="panel">
+        <div class="panel-title">
+          <h2 id="ledger-title">Operator report</h2>
+          <a href="/api/report" class="pill">Export JSON</a>
+        </div>
+        <p id="batch" class="batch">Waiting for investigation evidence.</p>
+        <div class="table-scroll">
+          <table>
+            <thead><tr><th scope="col">Refund</th><th scope="col">Amount</th><th scope="col">Status</th><th scope="col">Receipt or next action</th></tr></thead>
+            <tbody id="cases"></tbody>
+          </table>
+        </div>
+      </section>
+
+      <aside class="sidebar">
+        <section class="panel controls" aria-labelledby="controls-title">
+          <h2 id="controls-title">Failure controls</h2>
+          <p id="incident" class="detail">Synthetic incident INC-017</p>
+          <label><input id="drop" type="checkbox"> Drop the next refund response after commit</label>
+          <label><input id="outage" type="checkbox"> Make the provider lookup unavailable</label>
+          <button id="change" type="button">Change RF-08 amount by ₹100</button>
+          <button id="reset" type="button">Reset synthetic incident</button>
+          <p id="status" role="status"></p>
+        </section>
+        <section class="panel timeline" aria-labelledby="timeline-title">
+          <h2 id="timeline-title">Simulator activity</h2>
+          <ol id="events"></ol>
+        </section>
+      </aside>
+    </div>
+  </main>
+</body>
+</html>
